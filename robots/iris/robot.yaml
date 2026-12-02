@@ -1,0 +1,41 @@
+# ardupilot_gazebo's Iris with a stereo depth camera: the drone anyone can fly, as it needs no private files
+# (the Lacewing needs its CAD). Also the example to start a profile for your own drone from: copy this
+# folder, change the numbers to your drone's, and point ROWPILOT_ROBOTS at the folder that holds it:
+#
+#     VEHICLE=iris ./scripts/run_ardupilot_sim.sh
+#
+# docs/robots.md describes every key.
+title: Iris
+description: >
+  ardupilot_gazebo's Iris with a stereo depth camera at the front, 15 deg down, and OpenVINS with the flight
+  controller's IMU. Needs no private files; also the example to copy for your own drone.
+model: rp_iris
+home_z: 0.195              # the Iris's body origin above the floor when it stands on its legs (m)
+board: pc                  # no onboard computer emulated: the localization runs at this PC's speed
+params:
+  - "{ardupilot}/Tools/autotest/default_params/gazebo-iris.parm"   # ArduPilot's own, for this airframe
+
+airframe:
+  uri: model://iris_with_ardupilot      # any Gazebo model with ArduPilotPlugin; found on GZ_SIM_RESOURCE_PATH
+  base_link: iris_with_standoffs::base_link
+  # models: models                      # or your own model folders, next to this file, copied as they are
+
+imu_xyz: [0.0, 0.0, 0.0]   # the flight controller's IMU on the body (m, FLU)
+
+sensors:
+  stereo:
+    type: d435i            # a stereo camera with a depth output (any such camera: give its numbers)
+    mount_x: 0.20
+    mount_z: 0.0
+    tilt_deg: 15.0
+    baseline: 0.05
+    hfov_deg: 87.0
+    ir_size: [640, 480]
+    depth_size: [424, 240]
+  imu: flight_controller
+
+# Your own localization instead of OpenVINS: any command that publishes gz.msgs.Odometry on the gz-transport
+# topic $ROWPILOT_ODOMETRY_TOPIC (docs/robots.md: what it gets in its environment, and what it must send).
+# localization:
+#   command: ./my_vio --images "$ROWPILOT_TOPIC_PREFIX" --imu "$ROWPILOT_IMU_TOPIC" --out "$ROWPILOT_ODOMETRY_TOPIC"
+localization: openvins

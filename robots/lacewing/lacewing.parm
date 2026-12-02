@@ -1,0 +1,43 @@
+# rowpilot: the Lacewing airframe (quad X, 1 kg all up).
+# Designed by Mohamed Keshk (mohamed.t.keshk@gmail.com); the design is not public (see rowpilot/lacewing.py).
+# Loaded after copter.parm and gps_denied.parm, and before lacewing_sensors.parm, which is generated from
+# its CAD: FRAME_TYPE there follows the way its props spin (1 quad X, 18 X reversed, props out).
+FRAME_CLASS 1
+FRAME_TYPE 1
+# simulated battery: 6S 2200 mAh (assumed; replace with the real pack)
+BATT_CAPACITY 2200
+SIM_BATT_CAP_AH 2.2
+SIM_BATT_VOLTAGE 25.2
+# Rate gains for the Lacewing V1 design (its rotor arms against its inertia, and its thrust). A starting point,
+# to tune on the drone.
+ATC_RAT_RLL_P 0.059
+ATC_RAT_RLL_I 0.059
+ATC_RAT_RLL_D 0.00066
+ATC_RAT_PIT_P 0.035
+ATC_RAT_PIT_I 0.035
+ATC_RAT_PIT_D 0.0009
+ATC_RAT_YAW_P 0.09
+ATC_RAT_YAW_I 0.009
+# The Lacewing's own addition to the localization: a Holybro PMW3901 optical-flow sensor and a rangefinder
+# looking down, fused by EKF3 together with OpenVINS on its OV9281 pair (velocities from all sources). Where
+# they sit is in lacewing_sensors.parm, generated from its private sensors.json.
+# The PMW3901 measures flow only: EKF3 needs the height above the floor from a separate rangefinder, a
+# Waveshare TOF Laser Range Sensor Mini (time of flight, 0.02-7.8 m, +-4 cm, UART or I2C, Nooploop's
+# TOFSense protocol). Simulated here with ArduPilot's own sensors (FLOW_TYPE 10, RNGFND1_TYPE 100), the
+# rangefinder with the TOF Mini's range. On the drone:
+#   flow:        FLOW_TYPE 4 (CX-OF serial protocol), SERIALn_PROTOCOL 18, SERIALn_BAUD 19 on its UART
+#   rangefinder: UART: RNGFND1_TYPE 37 (NoopLoop_TOFSense), SERIALm_PROTOCOL 9, SERIALm_BAUD 230 (set the
+#                sensor from its 921600 default to 230400 with Waveshare's TOFAssistant first);
+#                or I2C: RNGFND1_TYPE 40 (NoopLoop_TOFSenseF_I2C), RNGFND1_ADDR 8 (I2C mode set on the sensor);
+#                RNGFND1_MIN_CM 2, RNGFND1_MAX_CM 780, RNGFND1_GNDCLEAR (its height above the floor when
+#                landed). ArduPilot 4.5 or later.
+FLOW_TYPE 10
+SIM_FLOW_ENABLE 1
+SIM_FLOW_RATE 50
+RNGFND1_TYPE 100
+RNGFND1_ORIENT 25
+RNGFND1_MIN_CM 2
+RNGFND1_MAX_CM 780
+EK3_FLOW_USE 1
+EK3_SRC2_VELXY 5
+EK3_SRC_OPTIONS 1

@@ -1,0 +1,20 @@
+# A drone and the warehouse AGV sharing a six-lane warehouse, each with its own spot and lanes.
+#   python -m rowpilot.scenario check examples/scenarios/drone_and_agv.yaml
+#   python -m rowpilot run --scenario examples/scenarios/drone_and_agv.yaml
+#   SCENARIO=examples/scenarios/drone_and_agv.yaml ./scripts/run_ardupilot_sim.sh
+#   or in the editor: Run settings -> Load scenario
+warehouse:
+  lanes: 6            # every WarehouseLayout field: row_length, path_width, open_ends, cross-aisle ...
+mission:
+  altitude: 1.5       # every MissionParams field: sweep_speed, obstacle_stop_m, reserve_battery_pct ...
+  sweep_speed: 0.8
+python_sim:           # the Python simulator only
+  seed: 0
+  wind: 0.3           # gusts, m/s
+robots:
+  - robot: iris        # or lacewing, with its CAD on this computer (robots/lacewing)
+    home: [-2.5, 4.0] # x y (m): x < 0 is the cross-aisle in front of the rows; lane k's centre is at y = 2 (k - 1)
+    lanes: [3, 4, 5, 6]
+  - robot: agv
+    home: [-3.5, 0.0] # its dock, facing the rows
+    lanes: [1, 2]

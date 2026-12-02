@@ -1,0 +1,25 @@
+# The Lacewing, designed by Mohamed Keshk. Its design is not public: nothing about its shape or where its
+# sensors are is in this file. rowpilot/lacewing.py reads its CAD on this machine (private/lacewing/ or
+# $LACEWING_CAD) when the Gazebo files are generated; without the CAD the Lacewing is not offered.
+title: Lacewing
+description: >
+  Designed by Mohamed Keshk (its CAD is not public: ask its designer). Two Arducam OV9281 global-shutter
+  cameras at the front (OpenVINS with the flight controller's IMU; depth for the lanes by stereo matching),
+  a PMW3901 optical-flow sensor and a time-of-flight rangefinder looking down; OpenVINS on a Radxa Cubie A7Z.
+model: rp_lacewing
+board: cubie_a7z
+simulators: [gazebo, isaac]
+private: true
+camera_label: OV9281 stereo             # in the Gazebo window
+params:
+  - lacewing.parm                      # frame, battery, rate gains, optical flow and rangefinder
+  - "{gz}/lacewing_sensors.parm"       # generated from the CAD: motor layout, sensor positions
+
+hooks:                                 # code that builds the drone from its private CAD
+  check: rowpilot.lacewing:find_cad    # fails when the CAD is not on this machine
+  install: rowpilot.lacewing:install   # the Gazebo models, OpenVINS's configuration, lacewing_sensors.parm
+  vehicle: rowpilot.lacewing:lacewing_vehicle   # its sensors and rest height, from what install wrote
+
+localization:
+  estimator: openvins
+  downsample: true                     # track on the 1280x800 images halved, as on the Cubie A7Z

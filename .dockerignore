@@ -1,0 +1,13 @@
+# Not in the image: private files (the Lacewing's CAD: mounted at run time, never copied), outputs, local
+# environments and builds, and every hidden folder and file (the git history, editor and tool settings ...).
+.*
+private/
+runs/
+trees/
+build/
+web/node_modules/
+web/dist/
+**/__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
